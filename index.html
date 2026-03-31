@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warung Bang Gerdu - Kasir</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { display: ['Playfair Display','serif'], sans: ['DM Sans','sans-serif'] } } } }
+    </script>
+    <style>
+        :root{--bg:#1a1512;--bg-card:#2a2320;--fg:#f5ebe0;--muted:#a89a8c;--accent:#e85d04;--accent-hover:#f48c06;--border:#3d3530;--success:#38b000;--danger:#d90429}
+        *{box-sizing:border-box}
+        body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg);min-height:100vh}
+        .bg-pattern{background-image:radial-gradient(ellipse at 20% 0%,rgba(232,93,4,.15) 0%,transparent 50%),radial-gradient(ellipse at 80% 100%,rgba(244,140,6,.1) 0%,transparent 50%),url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+        ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--bg-card)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+        @keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        @keyframes cartBounce{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+        @keyframes shakeX{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .animate-slide-up{animation:slideUp .5s ease-out forwards}
+        .animate-fade-in{animation:fadeIn .3s ease-out forwards}
+        .cart-bounce{animation:cartBounce .3s ease-out}
+        .animate-shake{animation:shakeX .4s ease-out}
+        .animate-spin{animation:spin .8s linear infinite}
+        .stagger-children>*{opacity:0;animation:slideUp .4s ease-out forwards}
+        .stagger-children>*:nth-child(1){animation-delay:.05s}.stagger-children>*:nth-child(2){animation-delay:.1s}.stagger-children>*:nth-child(3){animation-delay:.15s}.stagger-children>*:nth-child(4){animation-delay:.2s}.stagger-children>*:nth-child(5){animation-delay:.25s}.stagger-children>*:nth-child(6){animation-delay:.3s}.stagger-children>*:nth-child(7){animation-delay:.35s}.stagger-children>*:nth-child(8){animation-delay:.4s}
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+        .menu-card{transition:transform .2s ease,box-shadow .2s ease}.menu-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(232,93,4,.15)}
+        .btn-press:active{transform:scale(.96)}
+        .cart-badge{background:var(--accent);min-width:20px;height:20px}
+        .modal-backdrop{background:rgba(0,0,0,.8);backdrop-filter:blur(4px)}
+        .category-pill{transition:all .2s ease}.category-pill.active{background:var(--accent);color:white}.category-pill:not(.active):hover{background:var(--border)}
+        .payment-method.active{background:var(--accent);border-color:var(--accent);color:white}
+        .form-input{width:100%;padding:.625rem 1rem;background:var(--bg);border:1px solid var(--border);border-radius:.75rem;color:var(--fg);font-size:.875rem;transition:border-color .2s}.form-input:focus{outline:none;border-color:var(--accent)}.form-input::placeholder{color:var(--muted)}.form-input.error{border-color:var(--danger);animation:shakeX .4s ease-out}
+        .form-label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:.375rem;font-weight:500}
+        .toggle-track{width:44px;height:24px;border-radius:12px;background:var(--border);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}.toggle-track.active{background:var(--accent)}.toggle-thumb{width:20px;height:20px;border-radius:50%;background:white;position:absolute;top:2px;left:2px;transition:transform .2s}.toggle-track.active .toggle-thumb{transform:translateX(20px)}
+        .manage-row{transition:background .15s}.manage-row:hover{background:rgba(232,93,4,.06)}
+        .status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}.status-dot.online{background:var(--success);box-shadow:0 0 6px var(--success)}.status-dot.offline{background:var(--danger);box-shadow:0 0 6px var(--danger)}
+        .code-block{background:#0d0d0d;border:1px solid var(--border);border-radius:.75rem;padding:1rem;font-family:'Courier New',monospace;font-size:.7rem;line-height:1.5;color:#c8d6e5;overflow-x:auto;white-space:pre;max-height:280px;overflow-y:auto}
+        .step-num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:white;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        @media print{body *{visibility:hidden}#receipt-print,#receipt-print *{visibility:visible}#receipt-print{position:absolute;left:0;top:0;width:80mm;background:white!important;color:black!important;padding:10mm}}
+    </style>
+</head>
+<body class="bg-pattern">
+
+<!-- Header -->
+<header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-shrink-0">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-hover)] flex items-center justify-center">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </div>
+            <div>
+                <h1 class="font-display text-lg md:text-xl font-bold text-[var(--fg)] leading-tight">Warung Bang Gerdu</h1>
+                <p class="text-[10px] text-[var(--muted)] hidden sm:block">Sistem Kasir Digital</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <div class="hidden md:block relative">
+                <input type="text" id="search-input" placeholder="Cari menu..." class="w-56 px-4 py-2 pl-9 bg-[var(--bg-card)] border border-[var(--border)] rounded-xl text-[var(--fg)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)] transition-colors text-sm">
+                <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+            <!-- Status -->
+            <div id="header-status" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-card)] border border-[var(--border)] rounded-lg cursor-pointer" title="Status koneksi spreadsheet">
+                <div id="header-dot" class="status-dot offline"></div>
+                <span id="header-status-text" class="text-xs text-[var(--muted)]">Offline</span>
+            </div>
+            <!-- Settings -->
+            <button id="settings-toggle" class="p-2.5 bg-[var(--bg-card)] border border-[var(--border)] rounded-xl hover:border-[var(--accent)] transition-colors btn-press" aria-label="Pengaturan Spreadsheet">
+                <svg class="w-5 h-5 text-[var(--fg)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+            </button>
+            <!-- Manage -->
+            <button id="manage-toggle" class="p-2.5 bg-[var(--bg-card)] border border-[var(--border)] rounded-xl hover:border-[var(--accent)] transition-colors btn-press" aria-label="Kelola Menu">
+                <svg class="w-5 h-5 text-[var(--fg)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+            <!-- Cart -->
+            <button id="cart-toggle" class="relative p-2.5 bg-[var(--bg-card)] border border-[var(--border)] rounded-xl hover:border-[var(--accent)] transition-colors btn-press" aria-label="Keranjang">
+                <svg class="w-5 h-5 text-[var(--fg)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                <span id="cart-count" class="cart-badge absolute -top-1 -right-1 rounded-full text-xs font-bold text-white flex items-center justify-center hidden">0</span>
+            </button>
+        </div>
+    </div>
+    <div class="md:hidden px-4 pb-3">
+        <div class="relative">
+            <input type="text" id="search-input-mobile" placeholder="Cari menu..." class="w-full px-4 py-2 pl-9 bg-[var(--bg-card)] border border-[var(--border)] rounded-xl text-[var(--fg)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)] transition-colors text-sm">
+            <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-5 pb-32 md:pb-6">
+    <div class="flex gap-2 overflow-x-auto pb-4 mb-5" style="-ms-overflow-style:none;scrollbar-width:none">
+        <button class="category-pill active px-5 py-2.5 rounded-full bg-[var(--bg-card)] border border-[var(--border)] text-sm font-medium whitespace-nowrap btn-press" data-category="all">Semua</button>
+        <button class="category-pill px-5 py-2.5 rounded-full bg-[var(--bg-card)] border border-[var(--border)] text-sm font-medium whitespace-nowrap btn-press" data-category="makanan">Makanan</button>
+        <button class="category-pill px-5 py-2.5 rounded-full bg-[var(--bg-card)] border border-[var(--border)] text-sm font-medium whitespace-nowrap btn-press" data-category="minuman">Minuman</button>
+        <button class="category-pill px-5 py-2.5 rounded-full bg-[var(--bg-card)] border border-[var(--border)] text-sm font-medium whitespace-nowrap btn-press" data-category="snack">Snack</button>
+    </div>
+    <div id="menu-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 stagger-children"></div>
+    <div id="empty-state" class="hidden text-center py-16">
+        <svg class="w-16 h-16 mx-auto text-[var(--muted)] mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <p class="text-[var(--muted)] text-lg">Menu tidak ditemukan</p>
+    </div>
+</main>
+
+<!-- Cart Sidebar -->
+<div id="cart-overlay" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/60" id="cart-backdrop"></div>
+    <aside id="cart-sidebar" class="absolute right-0 top-0 h-full w-full max-w-md bg-[var(--bg-card)] border-l border-[var(--border)] flex flex-col transform translate-x-full transition-transform duration-300">
+        <div class="flex items-center justify-between p-4 border-b border-[var(--border)]"><h2 class="font-display text-xl font-bold">Pesanan</h2><button id="cart-close" class="p-2 hover:bg-[var(--border)] rounded-lg transition-colors btn-press" aria-label="Tutup"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+        <div id="cart-empty" class="flex-1 flex flex-col items-center justify-center p-8 text-center hidden"><svg class="w-20 h-20 text-[var(--muted)] mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg><p class="text-[var(--muted)] text-lg mb-2">Keranjang kosong</p></div>
+        <div id="cart-footer" class="border-t border-[var(--border)] p-4 space-y-3">
+            <div><label class="form-label">Nama Pelanggan (opsional)</label><input type="text" id="customer-name" placeholder="Masukkan nama..." class="form-input"></div>
+            <div><label class="form-label">Metode Pembayaran</label><div class="flex gap-2"><button class="payment-method flex-1 px-4 py-2.5 rounded-xl border border-[var(--border)] text-sm font-medium transition-all btn-press active" data-method="tunai">Tunai</button><button class="payment-method flex-1 px-4 py-2.5 rounded-xl border border-[var(--border)] text-sm font-medium transition-all btn-press" data-method="qris">QRIS</button><button class="payment-method flex-1 px-4 py-2.5 rounded-xl border border-[var(--border)] text-sm font-medium transition-all btn-press" data-method="transfer">Transfer</button></div></div>
+            <div class="space-y-1 text-sm"><div class="flex justify-between text-[var(--muted)]"><span>Subtotal</span><span id="subtotal">Rp 0</span></div><div class="flex justify-between text-[var(--muted)]"><span>Pajak (10%)</span><span id="tax">Rp 0</span></div><div class="flex justify-between text-lg font-bold pt-2 border-t border-[var(--border)]"><span>Total</span><span id="total" class="text-[var(--accent)]">Rp 0</span></div></div>
+            <button id="checkout-btn" class="w-full py-4 bg-gradient-to-r from-[var(--accent)] to-[var(--accent-hover)] text-white font-semibold rounded-xl hover:opacity-90 transition-opacity btn-press disabled:opacity-50 disabled:cursor-not-allowed" disabled>Proses Pesanan</button>
+        </div>
+    </aside>
+</div>
+
+<!-- Settings Modal -->
+<div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col animate-slide-up">
+        <div class="flex items-center justify-between p-5 border-b border-[var(--border)]">
+            <div class="flex items-center gap-3"><h2 class="font-display text-xl font-bold">Database Spreadsheet</h2></div>
+            <button id="settings-close" class="p-2 hover:bg-[var(--border)] rounded-lg transition-colors btn-press"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-5 space-y-5">
+            <!-- Status -->
+            <div class="flex items-center gap-3 p-4 bg-[var(--bg)] rounded-xl border border-[var(--border)]">
+                <div id="settings-dot" class="status-dot offline"></div>
+                <div>
+                    <p id="settings-status" class="font-semibold text-sm">Tidak Terhubung</p>
+                    <p class="text-xs text-[var(--muted)]">Data menggunakan penyimpanan lokal browser</p>
+                </div>
+            </div>
+            <!-- URL Input -->
+            <div>
+                <label class="form-label">URL Google Apps Script Web App</label>
+                <input type="url" id="script-url" placeholder="https://script.google.com/macros/s/xxxxx/exec" class="form-input">
+                <p class="text-xs text-[var(--muted)] mt-1">Dapatkan URL dari panduan setup di bawah</p>
+                <p mute>https://script.google.com/macros/s/AKfycbwLgsHXmFKfMgSUZuvsdJVh6Lr6M1lvzY9TF2hK9XCiYssM8vzY-sfmmwQM_tkUMTH6/exec</p>
+            </div>
+            <div class="flex gap-2">
+                <button id="save-connection" class="flex-1 py-3 bg-gradient-to-r from-[var(--accent)] to-[var(--accent-hover)] text-white font-semibold rounded-xl hover:opacity-90 transition-opacity btn-press flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    Simpan & Test Koneksi
+                </button>
+                <button id="disconnect-btn" class="px-4 py-3 bg-[var(--bg)] border border-[var(--border)] rounded-xl text-[var(--danger)] font-semibold hover:bg-[var(--danger)]/10 transition-colors btn-press" title="Putuskan koneksi">Putuskan</button>
+            </div>
+            <!-- Sync -->
+            <div id="sync-section" class="hidden">
+                <button id="sync-now-btn" class="w-full py-3 bg-[var(--bg)] border border-[var(--border)] rounded-xl font-semibold hover:border-[var(--success)] transition-colors btn-press flex items-center justify-center gap-2 text-[var(--success)]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    Sync Data dari Spreadsheet
+                </button>
+            </div>
+            <!-- Divider -->
+            <div class="border-t border-[var(--border)]"></div>
+            <!-- Setup Guide -->
+            <div>
+                <h3 class="font-semibold text-base mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Panduan Setup (5 Menit)
+                </h3>
+                <div class="space-y-4">
+                    <div class="flex gap-3"><div class="step-num">1</div><div class="flex-1"><p class="text-sm">Buka <a href="https://sheets.new" target="_blank" class="text-[var(--accent)] underline">Google Sheets baru</a></p></div></div>
+                    <div class="flex gap-3"><div class="step-num">2</div><div class="flex-1"><p class="text-sm">Di baris pertama, isi header kolom:</p><p class="text-xs text-[var(--muted)] mt-1 font-mono bg-[var(--bg)] px-2 py-1 rounded">id | name | price | category | image | popular</p></div></div>
+                    <div class="flex gap-3"><div class="step-num">3</div><div class="flex-1"><p class="text-sm">Klik menu <strong>Extensions</strong> > <strong>Apps Script</strong></p></div></div>
+                    <div class="flex gap-3"><div class="step-num">4</div><div class="flex-1"><p class="text-sm mb-2">Hapus semua kode default, lalu paste kode ini:</p><div class="relative"><div id="apps-script-code" class="code-block">var SHEET_NAME = 'Sheet1';
+
+function getSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['id','name','price','category','image','popular']);
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  try {
+    var sheet = getSheet_();
+    var data = sheet.getDataRange().getValues();
+    var headers = data[0];
+    var result = [];
+    for (var i = 1; i &lt; data.length; i++) {
+      var row = {};
+      for (var j = 0; j &lt; headers.length; j++) {
+        var v = data[i][j];
+        if (headers[j]==='id') v = Number(v);
+        if (headers[j]==='price') v = Number(v);
+        if (headers[j]==='popular')
+          v = String(v)==='true';
+        row[headers[j]] = v;
+      }
+      result.push(row);
+    }
+    return j_({success:true, data:result});
+  } catch(err) {
+    return j_({success:false, error:err.toString()});
+  }
+}
+
+function doPost(e) {
+  try {
+    var p = JSON.parse(e.postData.contents);
+    var sheet = getSheet_();
+    if (p.action === 'add') {
+      sheet.appendRow([
+        p.id, p.name, p.price,
+        p.category, p.image||'',
+        p.popular?'true':'false'
+      ]);
+      return j_({success:true});
+    }
+    if (p.action === 'update') {
+      var data = sheet.getDataRange().getValues();
+      for (var i=1; i&lt;data.length; i++) {
+        if (Number(data[i][0])===Number(p.id)) {
+          sheet.getRange(i+1,1,1,6).setValues([[
+            p.id, p.name, p.price,
+            p.category, p.image||'',
+            p.popular?'true':'false'
+          ]]);
+          return j_({success:true});
+        }
+      }
+      return j_({success:false, message:'ID not found'});
+    }
+    if (p.action === 'delete') {
+      var data = sheet.getDataRange().getValues();
+      for (var i=data.length-1; i>=1; i--) {
+        if (Number(data[i][0])===Number(p.id)) {
+          sheet.deleteRow(i+1);
+          return j_({success:true});
+        }
+      }
+      return j_({success:false, message:'ID not found'});
+    }
+    return j_({success:false, message:'Unknown action'});
+  } catch(err) {
+    return j_({success:false, error:err.toString()});
+  }
+}
+
+function j_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}</div><button id="copy-code-btn" class="absolute top-2 right-2 px-2.5 py-1 bg-[var(--accent)] text-white text-xs font-semibold rounded-lg hover:opacity-90 transition-opacity btn-press">Copy</button></div></div></div>
+                    <div class="flex gap-3"><div class="step-num">5</div><div class="flex-1"><p class="text-sm">Klik <strong>Deploy</strong> > <strong>New deployment</strong></p><ul class="text-xs text-[var(--muted)] mt-1 space-y-1 list-disc list-inside"><li>Klik ikon gear di samping "Select type" > pilih <strong>Web app</strong></li><li><strong>Execute as:</strong> Me</li><li><strong>Who has access:</strong> Anyone</li><li>Klik <strong>Deploy</strong>, autorisasi jika diminta</li></ul></div></div>
+                    <div class="flex gap-3"><div class="step-num">6</div><div class="flex-1"><p class="text-sm">Copy <strong>Web app URL</strong> yang muncul, paste di kolom URL di atas, lalu klik <strong>"Simpan & Test Koneksi"</strong></p></div></div>
+                </div>
+            </div>
+            <div class="border-t border-[var(--border)]"></div>
+            <button id="reset-data-btn" class="w-full py-3 bg-[var(--bg)] border border-[var(--danger)]/30 rounded-xl text-[var(--danger)] font-semibold hover:bg-[var(--danger)]/10 transition-colors btn-press text-sm">Reset ke Data Default</button>
+        </div>
+    </div>
+</div>
+
+<!-- Manage Menu Modal -->
+<div id="manage-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col animate-slide-up">
+        <div class="flex items-center justify-between p-5 border-b border-[var(--border)]">
+            <div><h2 class="font-display text-xl font-bold">Kelola Menu</h2><p id="manage-sync-label" class="text-xs text-[var(--muted)] mt-1">Data dari penyimpanan lokal</p></div>
+            <button id="manage-close" class="p-2.5 hover:bg-[var(--border)] rounded-xl transition-colors btn-press"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+        </div>
+        <div class="p-5 pb-0"><button id="add-menu-btn" class="w-full py-3 border-2 border-dashed border-[var(--border)] rounded-xl text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors btn-press flex items-center justify-center gap-2"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>Tambah Menu Baru</button></div>
+        <div id="manage-list" class="flex-1 overflow-y-auto p-5 space-y-2"></div>
+        <div id="manage-empty" class="flex-1 flex flex-col items-center justify-center p-8 text-center hidden"><svg class="w-16 h-16 text-[var(--muted)] mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg><p class="text-[var(--muted)]">Belum ada menu</p></div>
+    </div>
+</div>
+
+<!-- Menu Form Modal -->
+<div id="menu-form-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl max-w-md w-full animate-slide-up">
+        <div class="flex items-center justify-between p-5 border-b border-[var(--border)]"><h3 id="form-title" class="font-display text-lg font-bold">Tambah Menu</h3><button id="form-close" class="p-2 hover:bg-[var(--border)] rounded-lg transition-colors btn-press"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
+        <form id="menu-form" class="p-5 space-y-4" novalidate>
+            <input type="hidden" id="form-id">
+            <div><label class="form-label" for="form-name">Nama Menu <span class="text-[var(--danger)]">*</span></label><input type="text" id="form-name" placeholder="Contoh: Nasi Goreng Spesial" class="form-input" required><p id="err-name" class="text-xs text-[var(--danger)] mt-1 hidden"></p></div>
+            <div><label class="form-label" for="form-price">Harga (Rp) <span class="text-[var(--danger)]">*</span></label><input type="number" id="form-price" placeholder="25000" min="0" class="form-input" required><p id="err-price" class="text-xs text-[var(--danger)] mt-1 hidden"></p></div>
+            <div><label class="form-label" for="form-category">Kategori <span class="text-[var(--danger)]">*</span></label><select id="form-category" class="form-input" required><option value="">Pilih kategori</option><option value="makanan">Makanan</option><option value="minuman">Minuman</option><option value="snack">Snack</option></select><p id="err-category" class="text-xs text-[var(--danger)] mt-1 hidden"></p></div>
+            <div><label class="form-label" for="form-image">URL Gambar (opsional)</label><input type="url" id="form-image" placeholder="https://..." class="form-input"><p class="text-xs text-[var(--muted)] mt-1">Kosongkan untuk gambar default</p></div>
+            <div class="flex items-center justify-between"><div><label class="form-label mb-0">Tandai Populer</label><p class="text-xs text-[var(--muted)]">Badge "Populer" di menu</p></div><div id="form-popular" class="toggle-track" role="switch" aria-checked="false" tabindex="0"><div class="toggle-thumb"></div></div></div>
+            <button type="submit" id="form-submit" class="w-full py-3.5 bg-gradient-to-r from-[var(--accent)] to-[var(--accent-hover)] text-white font-semibold rounded-xl hover:opacity-90 transition-opacity btn-press">Simpan Menu</button>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Confirm -->
+<div id="delete-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl max-w-sm w-full p-6 text-center animate-slide-up">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-[var(--danger)]/10 flex items-center justify-center"><svg class="w-8 h-8 text-[var(--danger)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></div>
+        <h3 class="font-display text-lg font-bold mb-2">Hapus Menu?</h3><p id="delete-item-name" class="text-sm text-[var(--muted)] mb-6"></p>
+        <div class="flex gap-3"><button id="delete-cancel" class="flex-1 py-3 bg-[var(--bg)] border border-[var(--border)] rounded-xl font-semibold hover:bg-[var(--border)] transition-colors btn-press">Batal</button><button id="delete-confirm" class="flex-1 py-3 bg-[var(--danger)] text-white rounded-xl font-semibold hover:opacity-90 transition-opacity btn-press">Hapus</button></div>
+    </div>
+</div>
+
+<!-- Receipt Modal -->
+<div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full max-h-[90vh] overflow-hidden animate-slide-up">
+        <div class="bg-gradient-to-r from-[var(--accent)] to-[var(--accent-hover)] text-white p-6 text-center"><h2 class="font-display text-2xl font-bold">Warung Bang Gerdu</h2><p class="text-sm opacity-80 mt-1">Jl. Kuliner No. 123, Jakarta</p><p class="text-sm opacity-80">Telp: 0812-3456-7890</p></div>
+        <div id="receipt-content" class="p-6 overflow-y-auto max-h-[50vh]"></div>
+        <div class="border-t border-gray-200 p-6 space-y-4">
+            <div class="text-center"><p class="text-sm text-gray-600">Terima kasih telah berkunjung</p></div>
+            <div class="flex gap-2"><button id="print-receipt" class="flex-1 py-3 bg-[var(--accent)] text-white font-semibold rounded-xl hover:opacity-90 transition-opacity btn-press flex items-center justify-center gap-2"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>Cetak</button><button id="close-receipt" class="flex-1 py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors btn-press">Tutup</button></div>
+        </div>
+    </div>
+</div>
+
+<div id="receipt-print" class="hidden print:block"></div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-[80] hidden">
+    <div id="toast-inner" class="px-6 py-3 rounded-xl shadow-lg flex items-center gap-2 animate-slide-up text-white"><svg id="toast-icon" class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><span id="toast-message"></span></div>
+</div>
+
+<script>
+// =============================================
+// DEFAULT DATA (fallback jika spreadsheet kosong)
+// =============================================
+const defaultMenuData = [
+    {id:1,name:'Nasi Goreng Spesial',price:25000,category:'makanan',image:'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400&h=300&fit=crop',popular:true},
+    {id:2,name:'Mie Goreng Seafood',price:28000,category:'makanan',image:'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400&h=300&fit=crop',popular:true},
+    {id:3,name:'Ayam Geprek Sambal Bawang',price:22000,category:'makanan',image:'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=400&h=300&fit=crop',popular:true},
+    {id:4,name:'Soto Ayam Lamongan',price:20000,category:'makanan',image:'https://images.unsplash.com/photo-1547928576-b822bc410b46?w=400&h=300&fit=crop',popular:false},
+    {id:5,name:'Bakso Urat Spesial',price:25000,category:'makanan',image:'https://images.unsplash.com/photo-1529563021893-cc83c992d75d?w=400&h=300&fit=crop',popular:false},
+    {id:6,name:'Nasi Campur Komplit',price:30000,category:'makanan',image:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop',popular:false},
+    {id:7,name:'Ayam Bakar Madu',price:32000,category:'makanan',image:'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=400&h=300&fit=crop',popular:false},
+    {id:8,name:'Ikan Goreng Sambal Dabu',price:35000,category:'makanan',image:'https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=400&h=300&fit=crop',popular:false},
+    {id:9,name:'Es Teh Manis',price:5000,category:'minuman',image:'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=300&fit=crop',popular:false},
+    {id:10,name:'Es Jeruk Segar',price:8000,category:'minuman',image:'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=400&h=300&fit=crop',popular:false},
+    {id:11,name:'Kopi Susu Gula Aren',price:15000,category:'minuman',image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&h=300&fit=crop',popular:true},
+    {id:12,name:'Jus Alpukat',price:18000,category:'minuman',image:'https://images.unsplash.com/photo-1638176066666-ffb2f013c7dd?w=400&h=300&fit=crop',popular:false},
+    {id:13,name:'Es Coklat',price:15000,category:'minuman',image:'https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=400&h=300&fit=crop',popular:false},
+    {id:14,name:'Cappuccino',price:18000,category:'minuman',image:'https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&h=300&fit=crop',popular:false},
+    {id:15,name:'Pisang Goreng Keju',price:12000,category:'snack',image:'https://images.unsplash.com/photo-1600335895229-6e75511892c8?w=400&h=300&fit=crop',popular:true},
+    {id:16,name:'Kentang Goreng',price:15000,category:'snack',image:'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&h=300&fit=crop',popular:false},
+    {id:17,name:'Tahu Crispy',price:10000,category:'snack',image:'https://images.unsplash.com/photo-1608039829572-9b0e3b6dd14a?w=400&h=300&fit=crop',popular:false},
+    {id:18,name:'Tempe Mendoan',price:8000,category:'snack',image:'https://images.unsplash.com/photo-1626776876729-bab4369a5a5a?w=400&h=300&fit=crop',popular:false},
+    {id:19,name:'Roti Bakar Coklat',price:12000,category:'snack',image:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&h=300&fit=crop',popular:false},
+    {id:20,name:'Dimsum Ayam',price:18000,category:'snack',image:'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=400&h=300&fit=crop',popular:false},
+];
+
+// =============================================
+// STORAGE KEYS
+// =============================================
+const K_MENU = 'wbg_menu';
+const K_URL = 'wbg_script_url';
+const K_TXN = 'wbg_txn';
+
+// =============================================
+// STATE
+// =============================================
+let menuData = [];
+let cart = [];
+let currentCategory = 'all';
+let searchQuery = '';
+let paymentMethod = 'tunai';
+let transactionNumber = parseInt(localStorage.getItem(K_TXN)) || 1001;
+let deleteTargetId = null;
+let popularToggle = false;
+let isCloudConnected = false;
+
+// =============================================
+// DOM
+// =============================================
+const $ = id => document.getElementById(id);
+
+// =============================================
+// HELPERS
+// =============================================
+function formatCurrency(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+function formatDate(d) { return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function nextId() { return menuData.length === 0 ? 1 : Math.max(...menuData.map(m=>m.id)) + 1; }
+const catLabel = {makanan:'Makanan',minuman:'Minuman',snack:'Snack'};
+const defaultImages = {
+    makanan:'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&h=300&fit=crop',
+    minuman:'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&h=300&fit=crop',
+    snack:'https://images.unsplash.com/photo-1599490659213-e2b9527bd087?w=400&h=300&fit=crop',
+};
+function getImg(cat) { return defaultImages[cat] || defaultImages.snack; }
+
+let _toastTimer;
+function showToast(msg, type) {
+    $('toast-message').textContent = msg;
+    const inner = $('toast-inner');
+    inner.style.background = type==='error'?'var(--danger)':type==='info'?'#4361ee':'var(--success)';
+    $('toast-icon').innerHTML = type==='error'
+        ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>'
+        : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>';
+    $('toast').classList.remove('hidden');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 2500);
+}
+
+// =============================================
+// CLOUD LAYER (Google Apps Script)
+// =============================================
+function getScriptUrl() { return localStorage.getItem(K_URL) || ''; }
+
+function setScriptUrl(url) {
+    if (url) localStorage.setItem(K_URL, url.trim());
+    else localStorage.removeItem(K_URL);
+}
+
+// Fetch dengan timeout
+async function fetchTimeout(url, opts, ms = 10000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+        const res = await fetch(url, { ...opts, signal: ctrl.signal });
+        clearTimeout(timer);
+        return res;
+    } catch(e) {
+        clearTimeout(timer);
+        throw e;
+    }
+}
+
+// Baca data dari spreadsheet
+async function cloudRead() {
+    const url = getScriptUrl();
+    if (!url) return null;
+    try {
+        const res = await fetchTimeout(url + '?t=' + Date.now());
+        const text = await res.text();
+        const json = JSON.parse(text);
+        if (json.success && Array.isArray(json.data)) return json.data;
+        return null;
+    } catch(e) { return null; }
+}
+
+// Tulis ke spreadsheet (add/update/delete)
+async function cloudWrite(action, item) {
+    const url = getScriptUrl();
+    if (!url) return false;
+    try {
+        const res = await fetchTimeout(url, {
+            method: 'POST',
+            body: JSON.stringify({ action, ...item }),
+        });
+        const text = await res.text();
+        const json = JSON.parse(text);
+        return json.success === true;
+    } catch(e) { return false; }
+}
+
+// =============================================
+// LOCAL STORAGE LAYER
+// =============================================
+function localLoad() {
+    try {
+        const raw = localStorage.getItem(K_MENU);
+        if (raw) return JSON.parse(raw);
+    } catch(e) {}
+    return JSON.parse(JSON.stringify(defaultMenuData));
+}
+
+function localSave(data) {
+    localStorage.setItem(K_MENU, JSON.stringify(data));
+}
+
+// =============================================
+// DATA INIT: coba cloud dulu, fallback lokal
+// =============================================
+async function initData() {
+    const url = getScriptUrl();
+    if (url) {
+        // Ada URL tersimpan, coba baca dari cloud
+        updateConnectionUI('loading');
+        const cloudData = await cloudRead();
+        if (cloudData && cloudData.length > 0) {
+            menuData = cloudData;
+            localSave(menuData); // cache ke lokal
+            updateConnectionUI('online');
+        } else {
+            // Gagal baca cloud, pakai lokal
+            menuData = localLoad();
+            updateConnectionUI('offline');
+        }
+    } else {
+        // Tidak ada URL, pakai lokal
+        menuData = localLoad();
+        updateConnectionUI('offline');
+    }
+    renderMenu();
+    renderCart();
+}
+
+// =============================================
+// CONNECTION UI
+// =============================================
+function updateConnectionUI(status) {
+    const dot = $('settings-dot');
+    const headerDot = $('header-dot');
+    const text = $('settings-status');
+    const headerText = $('header-status-text');
+    const syncSection = $('sync-section');
+    const manageLabel = $('manage-sync-label');
+
+    if (status === 'online') {
+        isCloudConnected = true;
+        dot.className = 'status-dot online';
+        headerDot.className = 'status-dot online';
+        text.textContent = 'Terhubung ke Spreadsheet';
+        text.parentElement.querySelector('p:last-child').textContent = 'CRUD langsung ke Google Sheets';
+        headerText.textContent = 'Cloud';
+        syncSection.classList.remove('hidden');
+        manageLabel.textContent = 'Data terhubung ke Google Sheets';
+    } else if (status === 'loading') {
+        dot.className = 'status-dot offline animate-spin';
+        headerDot.className = 'status-dot offline';
+        text.textContent = 'Menghubungkan...';
+        headerText.textContent = '...';
+        syncSection.classList.add('hidden');
+    } else {
+        isCloudConnected = false;
+        dot.className = 'status-dot offline';
+        headerDot.className = 'status-dot offline';
+        text.textContent = 'Tidak Terhubung';
+        text.parentElement.querySelector('p:last-child').textContent = 'Data menggunakan penyimpanan lokal browser';
+        headerText.textContent = 'Lokal';
+        syncSection.classList.add('hidden');
+        manageLabel.textContent = 'Data dari penyimpanan lokal';
+    }
+}
+
+// =============================================
+// RENDER: KASIR MENU GRID
+// =============================================
+function renderMenu() {
+    const filtered = menuData.filter(i => {
+        const mc = currentCategory==='all' || i.category===currentCategory;
+        const ms = i.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return mc && ms;
+    });
+    if (!filtered.length) { $('menu-grid').innerHTML=''; $('empty-state').classList.remove('hidden'); return; }
+    $('empty-state').classList.add('hidden');
+    $('menu-grid').innerHTML = filtered.map(item => `
+        <article class="menu-card bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl overflow-hidden cursor-pointer group" data-id="${item.id}">
+            <div class="relative aspect-[4/3] overflow-hidden bg-[var(--bg)]">
+                <img src="${item.image||getImg(item.category)}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" onerror="this.src='${getImg(item.category)}'">
+                ${item.popular?'<span class="absolute top-2 left-2 px-2 py-1 bg-[var(--accent)] text-white text-xs font-semibold rounded-lg">Populer</span>':''}
+            </div>
+            <div class="p-3">
+                <h3 class="font-semibold text-sm md:text-base line-clamp-2 mb-1">${item.name}</h3>
+                <div class="flex items-center justify-between">
+                    <span class="text-[var(--accent)] font-bold text-sm md:text-base">${formatCurrency(item.price)}</span>
+                    <button class="add-to-cart w-9 h-9 bg-[var(--accent)] text-white rounded-xl flex items-center justify-center hover:bg-[var(--accent-hover)] transition-colors btn-press" aria-label="Tambah"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg></button>
+                </div>
+            </div>
+        </article>`).join('');
+    document.querySelectorAll('.add-to-cart').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); addToCart(parseInt(b.closest('.menu-card').dataset.id)); }));
+}
+
+// =============================================
+// RENDER: MANAGE LIST
+// =============================================
+function renderManageList() {
+    if (!menuData.length) { $('manage-list').classList.add('hidden'); $('manage-empty').classList.remove('hidden'); return; }
+    $('manage-empty').classList.add('hidden'); $('manage-list').classList.remove('hidden');
+    const sorted = [...menuData].sort((a,b) => a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
+    $('manage-list').innerHTML = sorted.map(i => `
+        <div class="manage-row flex items-center gap-3 p-3 rounded-xl border border-[var(--border)] animate-fade-in" data-mid="${i.id}">
+            <img src="${i.image||getImg(i.category)}" alt="${i.name}" class="w-14 h-14 rounded-lg object-cover flex-shrink-0 bg-[var(--bg)]" onerror="this.src='${getImg(i.category)}'">
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2"><h4 class="font-semibold text-sm truncate">${i.name}</h4>${i.popular?'<span class="px-1.5 py-0.5 bg-[var(--accent)]/20 text-[var(--accent)] text-[10px] font-bold rounded flex-shrink-0">POPULER</span>':''}</div>
+                <div class="flex items-center gap-2 mt-0.5"><span class="text-[var(--accent)] font-bold text-sm">${formatCurrency(i.price)}</span><span class="text-xs text-[var(--muted)] px-2 py-0.5 bg-[var(--bg)] rounded-full">${catLabel[i.category]||i.category}</span></div>
+            </div>
+            <div class="flex items-center gap-1 flex-shrink-0">
+                <button class="edit-btn p-2 hover:bg-[var(--border)] rounded-lg transition-colors btn-press" data-id="${i.id}"><svg class="w-4 h-4 text-[#4cc9f0]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+                <button class="del-btn p-2 hover:bg-red-500/10 rounded-lg transition-colors btn-press" data-id="${i.id}"><svg class="w-4 h-4 text-[var(--danger)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+            </div>
+        </div>`).join('');
+    $('manage-list').querySelectorAll('.edit-btn').forEach(b => b.addEventListener('click', () => openEditForm(parseInt(b.dataset.id))));
+    $('manage-list').querySelectorAll('.del-btn').forEach(b => b.addEventListener('click', () => openDeleteConfirm(parseInt(b.dataset.id))));
+}
+
+// =============================================
+// CART
+// =============================================
+function renderCart() {
+    if (!cart.length) { $('cart-items').classList.add('hidden'); $('cart-empty').classList.remove('hidden'); $('checkout-btn').disabled=true; updateTotals(); return; }
+    $('cart-empty').classList.add('hidden'); $('cart-items').classList.remove('hidden'); $('checkout-btn').disabled=false;
+    $('cart-items').innerHTML = cart.map(i => `
+        <div class="flex gap-3 p-3 bg-[var(--bg)] rounded-xl animate-fade-in" data-cid="${i.id}">
+            <img src="${i.image||getImg(i.category)}" alt="${i.name}" class="w-16 h-16 rounded-lg object-cover flex-shrink-0" onerror="this.src='${getImg(i.category)}'">
+            <div class="flex-1 min-w-0">
+                <h4 class="font-semibold text-sm line-clamp-1">${i.name}</h4>
+                <p class="text-[var(--accent)] font-bold text-sm">${formatCurrency(i.price)}</p>
+                <div class="flex items-center gap-2 mt-2">
+                    <button class="qb w-8 h-8 bg-[var(--bg-card)] border border-[var(--border)] rounded-lg flex items-center justify-center hover:border-[var(--accent)] transition-colors btn-press" data-a="dec"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg></button>
+                    <span class="w-8 text-center font-semibold">${i.quantity}</span>
+                    <button class="qb w-8 h-8 bg-[var(--bg-card)] border border-[var(--border)] rounded-lg flex items-center justify-center hover:border-[var(--accent)] transition-colors btn-press" data-a="inc"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg></button>
+                    <button class="qb ml-auto w-8 h-8 bg-red-500/10 border border-red-500/30 rounded-lg flex items-center justify-center hover:bg-red-500/20 transition-colors btn-press text-red-400" data-a="rm"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+                </div>
+            </div>
+        </div>`).join('');
+    document.querySelectorAll('.qb').forEach(b => b.addEventListener('click', () => {
+        const id = parseInt(b.closest('[data-cid]').dataset.cid);
+        if (b.dataset.a==='inc') updateQty(id,1); else if (b.dataset.a==='dec') updateQty(id,-1); else removeFromCart(id);
+    }));
+    updateTotals();
+}
+function updateTotals() {
+    const sub = cart.reduce((s,i)=>s+i.price*i.quantity,0), tax = Math.round(sub*0.1);
+    $('subtotal').textContent = formatCurrency(sub); $('tax').textContent = formatCurrency(tax); $('total').textContent = formatCurrency(sub+tax);
+}
+function updateCartBadge() {
+    const c = cart.reduce((s,i)=>s+i.quantity,0);
+    if (c>0) { $('cart-count').textContent=c; $('cart-count').classList.remove('hidden'); $('cart-count').classList.add('cart-bounce'); setTimeout(()=>$('cart-count').classList.remove('cart-bounce'),300); }
+    else $('cart-count').classList.add('hidden');
+}
+function addToCart(id) {
+    const item = menuData.find(m=>m.id===id); if (!item) return;
+    const ex = cart.find(c=>c.id===id); if (ex) ex.quantity++; else cart.push({...item,quantity:1});
+    renderCart(); updateCartBadge(); showToast(item.name+' ditambahkan');
+}
+function updateQty(id,d) { const i=cart.find(c=>c.id===id); if(!i)return; i.quantity+=d; if(i.quantity<=0){removeFromCart(id);return;} renderCart(); updateCartBadge(); }
+function removeFromCart(id) { const i=cart.find(c=>c.id===id); cart=cart.filter(c=>c.id!==id); renderCart(); updateCartBadge(); if(i) showToast(i.name+' dihapus','info'); }
+
+function openCart() { $('cart-overlay').classList.remove('hidden'); requestAnimationFrame(()=>$('cart-sidebar').classList.remove('translate-x-full')); document.body.style.overflow='hidden'; }
+function closeCart() { $('cart-sidebar').classList.add('translate-x-full'); setTimeout(()=>$('cart-overlay').classList.add('hidden'),300); document.body.style.overflow=''; }
+ $('cart-toggle').addEventListener('click', openCart);
+ $('cart-close').addEventListener('click', closeCart);
+ $('cart-backdrop').addEventListener('click', closeCart);
+
+// =============================================
+// MENU FORM
+// =============================================
+function resetForm() { $('form-id').value=''; $('form-name').value=''; $('form-price').value=''; $('form-category').value=''; $('form-image').value=''; popularToggle=false; $('form-popular').classList.remove('active'); $('form-popular').setAttribute('aria-checked','false'); clearErrors(); }
+function clearErrors() { ['err-name','err-price','err-category'].forEach(id=>{$(id).classList.add('hidden');$(id).textContent='';}); [$('form-name'),$('form-price'),$('form-category')].forEach(e=>e.classList.remove('error')); }
+function showErr(fid,eid,msg) { $(fid).classList.add('error'); $(eid).textContent=msg; $(eid).classList.remove('hidden'); }
+
+function openAddForm() { resetForm(); $('form-title').textContent='Tambah Menu Baru'; $('form-submit').textContent='Simpan Menu'; $('menu-form-modal').classList.remove('hidden'); $('menu-form-modal').classList.add('flex'); $('form-name').focus(); }
+function openEditForm(id) {
+    resetForm(); const item=menuData.find(m=>m.id===id); if(!item)return;
+    $('form-title').textContent='Edit Menu'; $('form-submit').textContent='Update Menu';
+    $('form-id').value=item.id; $('form-name').value=item.name; $('form-price').value=item.price; $('form-category').value=item.category; $('form-image').value=item.image||'';
+    popularToggle=!!item.popular; if(popularToggle){$('form-popular').classList.add('active');$('form-popular').setAttribute('aria-checked','true');}
+    $('menu-form-modal').classList.remove('hidden'); $('menu-form-modal').classList.add('flex'); $('form-name').focus();
+}
+function closeForm() { $('menu-form-modal').classList.add('hidden'); $('menu-form-modal').classList.remove('flex'); }
+ $('form-close').addEventListener('click', closeForm);
+ $('menu-form-modal').addEventListener('click', e=>{if(e.target===$('menu-form-modal'))closeForm();});
+ $('add-menu-btn').addEventListener('click', openAddForm);
+ $('form-popular').addEventListener('click', ()=>{ popularToggle=!popularToggle; $('form-popular').classList.toggle('active',popularToggle); $('form-popular').setAttribute('aria-checked',String(popularToggle)); });
+ $('form-popular').addEventListener('keydown', e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();$('form-popular').click();}});
+
+// Submit form — simpan ke lokal + sync ke cloud
+ $('menu-form').addEventListener('submit', async e => {
+    e.preventDefault(); clearErrors();
+    const name=$('form-name').value.trim(), price=parseInt($('form-price').value), category=$('form-category').value, image=$('form-image').value.trim();
+    let err=false;
+    if(!name){showErr('form-name','err-name','Nama menu wajib diisi');err=true;}
+    if(!price||price<0||isNaN(price)){showErr('form-price','err-price','Harga wajib diisi');err=true;}
+    if(!category){showErr('form-category','err-category','Kategori wajib dipilih');err=true;}
+    if(err)return;
+
+    const editId = $('form-id').value ? parseInt($('form-id').value) : null;
+    let cloudOk = true;
+
+    if (editId) {
+        const idx = menuData.findIndex(m=>m.id===editId);
+        if (idx!==-1) {
+            const updated = {id:editId, name, price, category, image, popular:popularToggle};
+            menuData[idx] = updated;
+            const ci = cart.find(c=>c.id===editId);
+            if(ci){Object.assign(ci,updated); renderCart();}
+            if(isCloudConnected) cloudOk = await cloudWrite('update', updated);
+            else cloudOk = true;
+            showToast(cloudOk ? 'Menu berhasil diupdate' : 'Diupdate lokal (cloud gagal)', cloudOk ? undefined : 'info');
+        }
+    } else {
+        const newItem = {id:nextId(), name, price, category, image, popular:popularToggle};
+        menuData.push(newItem);
+        if(isCloudConnected) cloudOk = await cloudWrite('add', newItem);
+        else cloudOk = true;
+        showToast(cloudOk ? 'Menu berhasil ditambahkan' : 'Ditambahkan lokal (cloud gagal)', cloudOk ? undefined : 'info');
+    }
+
+    localSave(menuData);
+    renderMenu(); renderManageList(); closeForm();
+});
+
+// =============================================
+// DELETE
+// =============================================
+function openDeleteConfirm(id) {
+    const item=menuData.find(m=>m.id===id); if(!item)return;
+    deleteTargetId=id; $('delete-item-name').textContent='"'+item.name+'" akan dihapus permanen.';
+    $('delete-modal').classList.remove('hidden'); $('delete-modal').classList.add('flex');
+}
+function closeDelete() { $('delete-modal').classList.add('hidden'); $('delete-modal').classList.remove('flex'); deleteTargetId=null; }
+ $('delete-cancel').addEventListener('click', closeDelete);
+ $('delete-modal').addEventListener('click', e=>{if(e.target===$('delete-modal'))closeDelete();});
+
+ $('delete-confirm').addEventListener('click', async () => {
+    if(deleteTargetId===null) return;
+    const item = menuData.find(m=>m.id===deleteTargetId);
+    menuData = menuData.filter(m=>m.id!==deleteTargetId);
+    cart = cart.filter(c=>c.id!==deleteTargetId);
+    if(isCloudConnected) await cloudWrite('delete', {id:deleteTargetId});
+    localSave(menuData);
+    renderMenu(); renderCart(); renderManageList(); updateCartBadge();
+    closeDelete();
+    showToast(item?item.name+' dihapus':'Menu dihapus','info');
+});
+
+// =============================================
+// SETTINGS
+// =============================================
+function openSettings() { $('settings-modal').classList.remove('hidden'); $('settings-modal').classList.add('flex'); $('script-url').value=getScriptUrl(); document.body.style.overflow='hidden'; }
+function closeSettings() { $('settings-modal').classList.add('hidden'); $('settings-modal').classList.remove('flex'); document.body.style.overflow=''; }
+ $('settings-toggle').addEventListener('click', openSettings);
+ $('header-status').addEventListener('click', openSettings);
+ $('settings-close').addEventListener('click', closeSettings);
+ $('settings-modal').addEventListener('click', e=>{if(e.target===$('settings-modal'))closeSettings();});
+
+// Save & Test
+ $('save-connection').addEventListener('click', async () => {
+    const url = $('script-url').value.trim();
+    if (!url) { showToast('URL tidak boleh kosong','error'); return; }
+    if (!url.includes('script.google.com')) { showToast('URL bukan Google Apps Script','error'); return; }
+
+    setScriptUrl(url);
+    updateConnectionUI('loading');
+    $('save-connection').disabled = true;
+    $('save-connection').innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Testing...';
+
+    // Test: baca data
+    const data = await cloudRead();
+    $('save-connection').disabled = false;
+    $('save-connection').innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Simpan & Test Koneksi';
+
+    if (data !== null) {
+        if (data.length > 0) {
+            menuData = data;
+            localSave(menuData);
+            renderMenu(); renderManageList();
+            updateConnectionUI('online');
+            showToast('Terhubung! '+data.length+' menu dimuat');
+        } else {
+            // Spreadsheet kosong, kirim data default
+            updateConnectionUI('online');
+            showToast('Terhubung! Spreadsheet kosong, kirim data default...','info');
+            for (const item of defaultMenuData) {
+                await cloudWrite('add', item);
+            }
+            menuData = JSON.parse(JSON.stringify(defaultMenuData));
+            localSave(menuData);
+            renderMenu(); renderManageList();
+            showToast(menuData.length+' menu default dikirim ke spreadsheet');
+        }
+    } else {
+        setScriptUrl('');
+        $('script-url').value = '';
+        updateConnectionUI('offline');
+        showToast('Koneksi gagal. Periksa URL & izin deploy.','error');
+    }
+});
+
+// Disconnect
+ $('disconnect-btn').addEventListener('click', () => {
+    setScriptUrl('');
+    $('script-url').value = '';
+    menuData = localLoad();
+    renderMenu(); renderManageList();
+    updateConnectionUI('offline');
+    showToast('Koneksi diputuskan, menggunakan data lokal','info');
+});
+
+// Sync Now
+ $('sync-now-btn').addEventListener('click', async () => {
+    $('sync-now-btn').disabled = true;
+    $('sync-now-btn').innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Syncing...';
+    const data = await cloudRead();
+    $('sync-now-btn').disabled = false;
+    $('sync-now-btn').innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Sync Data dari Spreadsheet';
+    if (data && data.length) {
+        menuData = data; localSave(menuData); renderMenu(); renderManageList();
+        showToast(data.length+' menu disync dari spreadsheet');
+    } else {
+        showToast('Sync gagal','error');
+    }
+});
+
+// Reset default
+ $('reset-data-btn').addEventListener('click', () => {
+    menuData = JSON.parse(JSON.stringify(defaultMenuData));
+    localSave(menuData);
+    renderMenu(); renderManageList();
+    showToast('Data direset ke default','info');
+});
+
+// Copy code
+ $('copy-code-btn').addEventListener('click', () => {
+    const code = $('apps-script-code').textContent;
+    navigator.clipboard.writeText(code).then(() => {
+        $('copy-code-btn').textContent = 'Copied!';
+        setTimeout(() => $('copy-code-btn').textContent = 'Copy', 2000);
+    }).catch(() => {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = code; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        $('copy-code-btn').textContent = 'Copied!';
+        setTimeout(() => $('copy-code-btn').textContent = 'Copy', 2000);
+    });
+});
+
+// =============================================
+// MANAGE MODAL
+// =============================================
+function openManage() { $('manage-modal').classList.remove('hidden'); $('manage-modal').classList.add('flex'); renderManageList(); document.body.style.overflow='hidden'; }
+function closeManage() { $('manage-modal').classList.add('hidden'); $('manage-modal').classList.remove('flex'); document.body.style.overflow=''; }
+ $('manage-toggle').addEventListener('click', openManage);
+ $('manage-close').addEventListener('click', closeManage);
+ $('manage-modal').addEventListener('click', e=>{if(e.target===$('manage-modal'))closeManage();});
+
+// =============================================
+// CATEGORY & SEARCH
+// =============================================
+document.querySelectorAll('.category-pill').forEach(p => p.addEventListener('click', () => {
+    document.querySelectorAll('.category-pill').forEach(x=>x.classList.remove('active')); p.classList.add('active');
+    currentCategory = p.dataset.category; renderMenu();
+}));
+function handleSearch(e) { searchQuery=e.target.value; renderMenu(); if(e.target.id==='search-input')$('search-input-mobile').value=searchQuery; else $('search-input').value=searchQuery; }
+ $('search-input').addEventListener('input', handleSearch);
+ $('search-input-mobile').addEventListener('input', handleSearch);
+
+// =============================================
+// PAYMENT
+// =============================================
+document.querySelectorAll('.payment-method').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.payment-method').forEach(x=>x.classList.remove('active')); b.classList.add('active'); paymentMethod=b.dataset.method;
+}));
+
+// =============================================
+// CHECKOUT & RECEIPT
+// =============================================
+ $('checkout-btn').addEventListener('click', () => { if(!cart.length)return; closeCart(); openReceipt(); });
+
+function renderReceipt() {
+    const cn=$('customer-name').value||'Pelanggan', sub=cart.reduce((s,i)=>s+i.price*i.quantity,0), tax=Math.round(sub*0.1), now=new Date();
+    const pl={tunai:'Tunai',qris:'QRIS',transfer:'Transfer Bank'};
+    $('receipt-content').innerHTML = `<div class="space-y-4"><div class="text-center border-b border-dashed border-gray-300 pb-4"><p class="text-sm text-gray-600">Struk Pembayaran</p><p class="text-sm text-gray-600">${formatDate(now)}</p><p class="text-sm text-gray-600">No: #TRX${transactionNumber}</p><p class="text-sm font-medium text-gray-700">Pelanggan: ${cn}</p></div><div class="border-b border-dashed border-gray-300 pb-4"><table class="w-full text-sm"><thead><tr class="text-gray-500"><th class="text-left font-normal">Item</th><th class="text-center font-normal w-12">Qty</th><th class="text-right font-normal">Harga</th></tr></thead><tbody>${cart.map(i=>`<tr><td class="py-1">${i.name}</td><td class="text-center">${i.quantity}</td><td class="text-right">${formatCurrency(i.price*i.quantity)}</td></tr>`).join('')}</tbody></table></div><div class="space-y-1 text-sm"><div class="flex justify-between text-gray-600"><span>Subtotal</span><span>${formatCurrency(sub)}</span></div><div class="flex justify-between text-gray-600"><span>Pajak (10%)</span><span>${formatCurrency(tax)}</span></div><div class="flex justify-between text-base font-bold pt-2 border-t border-gray-200"><span>Total</span><span>${formatCurrency(sub+tax)}</span></div><div class="flex justify-between text-gray-600 pt-2"><span>Metode Bayar</span><span>${pl[paymentMethod]}</span></div></div></div>`;
+    $('receipt-print').innerHTML = `<div style="font-family:monospace;font-size:12px;width:80mm;padding:5mm;"><div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:10px;"><strong style="font-size:16px;">WARUNG BANG GERDU</strong><br>Jl. Kuliner No. 123, Jakarta<br>Telp: 0812-3456-7890</div><div style="border-bottom:1px dashed #000;padding:10px 0;">${formatDate(now)}<br>No: #TRX${transactionNumber}<br>Pelanggan: ${cn}</div><div style="border-bottom:1px dashed #000;padding:10px 0;">${cart.map(i=>`${i.name} x${i.quantity} ${formatCurrency(i.price*i.quantity)}`).join('<br>')}</div><div style="padding:10px 0;">Subtotal: ${formatCurrency(sub)}<br>Pajak 10%: ${formatCurrency(tax)}<br><strong>TOTAL: ${formatCurrency(sub+tax)}</strong><br>Bayar: ${pl[paymentMethod]}</div><div style="text-align:center;padding-top:10px;border-top:1px dashed #000;">Terima kasih!</div></div>`;
+}
+function openReceipt() { renderReceipt(); $('receipt-modal').classList.remove('hidden'); $('receipt-modal').classList.add('flex'); }
+function closeReceiptModal() { $('receipt-modal').classList.add('hidden'); $('receipt-modal').classList.remove('flex'); }
+ $('print-receipt').addEventListener('click', ()=>window.print());
+ $('close-receipt').addEventListener('click', () => {
+    closeReceiptModal(); cart=[]; transactionNumber++; localStorage.setItem(K_TXN,String(transactionNumber)); $('customer-name').value=''; renderCart(); updateCartBadge();
+});
+
+// =============================================
+// KEYBOARD
+// =============================================
+document.addEventListener('keydown', e => {
+    if(e.key!=='Escape')return;
+    if(!$('delete-modal').classList.contains('hidden'))closeDelete();
+    else if(!$('menu-form-modal').classList.contains('hidden'))closeForm();
+    else if(!$('manage-modal').classList.contains('hidden'))closeManage();
+    else if(!$('settings-modal').classList.contains('hidden'))closeSettings();
+    else if(!$('receipt-modal').classList.contains('hidden'))closeReceiptModal();
+    else if(!$('cart-overlay').classList.contains('hidden'))closeCart();
+});
+
+// =============================================
+// INIT
+// =============================================
+initData();
+</script>
+</body>
+</html>
